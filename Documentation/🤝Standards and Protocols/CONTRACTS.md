@@ -96,3 +96,66 @@ At the time of this page it reports these files as different from BIM: `4263A/42
 - SCPI-99: header paths, short forms and the `;` path rule (`_komand/scpi_paths.py`).
 - IEEE 488.2: common commands such as `*IDN?`; `*IDN?` goes last in a stacked message.
 - VISA resource strings for LAN, GPIB, USB and serial.
+
+## Model folders
+
+A model is a folder that holds `<Model>.gui`. This family has 1. Every folder has `<Model>.gui` and `<Model>.api.json`; the table lists the other files.
+
+| Model | Other files |
+|---|---|
+| `4263A` | `4263A.komand`, `4263A.qualified.json`, `4263A.scpi.json`, `Raw Commands.txt`, `SOURCES.md`, `commands_tree.md` |
+
+`<Model>.scpi.json` is the SCPI tree of the model (`_komand/schemas/scpi.schema.json`, checked by `_komand/scpi_paths.py`). Keys used here: `manual`, `model`, `optional`, `roots`, `unresolved`.
+
+## Argument and reply vocabulary of the command tables
+
+- `arg` / `args` keys: `couples`, `kind`, `labels`, `needs`, `unit`, `values`.
+- argument `kind` values: `bool`, `enum`, `integer`, `numeric`.
+- `returns` keys: `count`, `fields`, `separator`, `type`, `unit`; `returns.type` values: `AARD`, `CRD`, `ERROR`, `NR1`, `NR3`.
+- `utopia` marks (the `UTOPIA` stacked read, `_komand/generate_device_apis.py:450`): `4263A` `Measure_Reading`.
+
+## Panel field contract
+
+Keys and values that the files in `gui/` carry, with the line of the first use in that file. The reader column names one place in the code that uses the key.
+
+### `gui/LCR.cad.json` (409 lines)
+
+- Widget `type`: `OcaBin` :3, `OcaTable` :12.
+- Bus topics: `APK.audio/Gui/CaptureDrawing/LCR/groups` :128 (and 4 more under `APK.audio/Gui/CaptureDrawing/LCR/`); `APK.audio/System/CapturePoints/LCR/<serial>/<terminal>` :44 (and 5 more under `APK.audio/System/CapturePoints/LCR/`).
+
+### `gui/LCR.json` (322 lines)
+
+- Widget `type`: `OcaBin` :3, `OcaBlock` :15, `OcaSeparator` :245, `_GuiActuator` :24, `_GuiButtonToggle` :149, `_TextInput` :66.
+- `komand_type`: `do` :65, `nab` :59, `set` :100.
+- `sub_path`: `LCR` :2.
+- `command`: `Measure_Reading` :23, `Read_IDN` :257, `Reset_Device` :106, `Set_Beeper` :239.
+- `input_name`: `state_bool` :240.
+- `converter`: `bool_on_off` :241.
+
+### `gui/LCR.probe.json` (184 lines)
+
+- Widget `type`: `OcaBin` :3, `OcaBlock` :12, `OcaTable` :36, `_GuiSweepStatus` :22.
+- HTTP endpoints: `/api/discovery/sweep` :27, `/api/poke` :62.
+- Bus topics: `APK.audio/Gui/CapturePoints/LCR` :40; `APK.audio/System/CapturePoints/LCR/<serial>/<terminal>` :157 (and 5 more under `APK.audio/System/CapturePoints/LCR/`); `APK.audio/System/CapturePoints/Poke` :63; `APK.audio/System/CapturePoints/Sweep` :26.
+
+| Key | First use | A reader |
+|---|---|---|
+| `command` | `gui/LCR.json:62` | `AUDIO.komand/src/models.rs:31` |
+| `converter` | `gui/LCR.json:241` | `AUDIO.komand/src/models.rs:35` |
+| `enable` | `gui/LCR.json:59` | `AUDIO.komand/src/models.rs:25` |
+| `endpoint` | `gui/LCR.probe.json:27` | `WEB.Frontend-Assets/SRC/FrontEnd/libControl/special/SweepStatus/SweepStatus.jsx:44` |
+| `input_name` | `gui/LCR.json:240` | `AUDIO.komand/src/models.rs:33` |
+| `komand_handler` | `gui/LCR.json:58` | `WEB.Frontend-Assets/SRC/FrontEnd/comMQTT/MqttProvider.jsx:82` |
+| `komand_readout` | `gui/LCR.json:74` | `WEB.Frontend-Assets/SRC/FrontEnd/comMQTT/useMqttState.jsx:144` |
+| `komand_type` | `gui/LCR.json:60` | `AUDIO.komand/src/models.rs:27` |
+| `poke` | `gui/LCR.probe.json:61` | `WEB.Frontend-Assets/SRC/FrontEnd/libControl/text/OcaTable/OcaTable.jsx:168` |
+| `refresh` | `gui/LCR.cad.json:118` | `WEB.Frontend-Assets/SRC/FrontEnd/libControl/text/OcaTable/OcaTable.jsx:196` |
+| `source` | `gui/LCR.cad.json:119` | `WEB.Frontend-Assets/SRC/FrontEnd/libControl/text/OcaTable/OcaSchematicRail.jsx:36` |
+| `stream` | `gui/LCR.probe.json:63` | `WEB.Frontend-Assets/SRC/FrontEnd/libControl/text/OcaTable/OcaTable.jsx:409` |
+| `sub_path` | `gui/LCR.json:61` | `AUDIO.komand/src/models.rs:29` |
+
+KOMAND converters are `mhz_to_hz`, `hz_to_mhz`, `khz_to_hz`, `hz_to_khz`, `v_to_mv`, `mv_to_v`, `bool_on_off`, `bool_to_int`, `bool_off_on`, `bool_1_0` (`AUDIO.komand/src/converters.rs`, `converter_power` and `apply_converter`).
+
+## Audit coverage
+
+Read (2026-12-24): `thing.json`, this page, and the parent library's Python tools, Rust crate and schemas. The 1 command table(s), the files in `gui/` and the `.scpi.json` files were analysed by script (keys, counts, values, line numbers), not read line by line; samples were read by eye. `<Model>.gui` and `api.json` files: counts and keys by script, a sample read. Not read: `README.md` (generated), `commands_tree.md`, most `SOURCES.md`, `.dxf` drawings and any spreadsheet.
